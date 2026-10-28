@@ -81,24 +81,30 @@ priority attention this time.
    condition, explicitly. Conflating them is the most consequential error
    this document can make - one goes to the candidate's manager, the
    other blocks a grade.
-7. **Check the process shape** before writing anything in the process
-   notes: confirm which lighter-than-maximal aspects were the agreed
-   design for this format and this candidate profile, and separate those
-   from real observations worth acting on. See the roles skill's rule.
-8. **Write the Markdown** per `Templates/internal_assessment_feedback.md`,
-   in the language the session was conducted in, keeping grade labels and
-   rating vocabulary in their original form. Its feedback-draft section
-   must mirror the department's own published form for this session type:
-   for a Business Focus / Architecture session that is
-   `Templates/business_focus_feedback_form.md`, whose status field is
-   three-valued and is not the `Approve / Not Approve` pair. Re-read the
-   live form as part of step 1 - it is external and it changes.
-9. **Publish** with `publish_markdown_doc.py --folder-path
-   "60_Assessments_And_Interviews/internal_assessments/<Person>"` and the
-   name from `assessment_workspace_layout.session_document_name(
-   "assessment_feedback", <date>, <Person>)`. Create the type/person
-   folders via the layout module's `ensure_*` helpers only now, when a
-   real session needs them.
+7. **Check the process shape** before writing: confirm which
+   lighter-than-maximal aspects were the agreed design for this format and
+   this candidate profile, and separate those from real observations worth
+   acting on (see the roles skill's rule). The default document is short
+   and has no process-notes section, so route real process observations to
+   `qa-department-standards-intake` rather than into the feedback.
+8. **Write the content** into a JSON file outside the repo (it holds real
+   names; use a native Windows path), following the slots in
+   `Templates/internal_assessment_feedback.md`, in the language the session
+   was conducted in, keeping grade labels and rating vocabulary in their
+   original form. For a Business Focus / Architecture session mirror the
+   department's own published form instead
+   (`Templates/business_focus_feedback_form.md`, three-valued status, not
+   `Approve / Not Approve`) and re-read the live form as part of step 1 -
+   it is external and it changes.
+9. **Build the Doc** with `build_assessment_feedback_doc.py <content.json>`
+   (dry-run first, then `--apply`). It copies the department's Doc
+   template into the person's folder under
+   `60_Assessments_And_Interviews/internal_assessments/` and inserts the
+   content, so formatting and the rating dropdown are the template's own.
+   Never rebuild the document from Markdown and never flatten the table:
+   the template's formatting is the contract. The folders are created only
+   now, when a real session needs them. A session has one document: the
+   script refuses a second, so replace by trashing the old one first.
 10. **Log the `_assessment_index` row**, then `_skill_invocations` with
     `source_type: assessment_transcript`, then the pass's closing
     telemetry via `record_agent_session.py`.

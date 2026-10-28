@@ -358,6 +358,15 @@ These are what actually runs day to day, once a project's folder already exists:
   Markdown first. For a *targeted* edit inside an existing Doc — append
   one section, replace one paragraph — use `docs_editing.py` instead; this
   script only ever writes a whole document.
+- `build_assessment_feedback_doc.py` — builds an internal-assessment
+  feedback Doc by copying the department's Google Doc template and
+  inserting content from a JSON file (kept outside the repo), so fonts,
+  the logo block and the rating dropdown are the template's own rather
+  than rebuilt from Markdown. Dry-run by default, `--apply` creates it in
+  the person's folder and refuses a second document for the same session.
+  The dropdown has three values only; a topic not probed is described in
+  the growth text, not rated. Template and dropdown ids are constants in
+  the script and must be updated if the template is rebuilt.
 - `publish_perf_report.py` — the performance-session bridge on top of
   `markdown_to_docs.py`: takes a session directory (`<session>/report.md`
   plus its chart PNGs), prechecks that every referenced chart exists,
