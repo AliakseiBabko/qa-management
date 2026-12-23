@@ -375,6 +375,50 @@ def table_cell_insertion_points(table_el: dict[str, Any]) -> list[tuple[int, int
     return points
 
 
+def compute_table_column_widths(data: list[list[str]], total_pt: float, char_pt: float = 5.6,
+                                pad_pt: float = 10.0, min_pt: float = 36.0) -> list[float]:
+    """Pure. Column widths (points, summing to `total_pt`) that keep the wrapped
+    table short: a column whose longest cell fits on one line in little space
+    (a level code, a Да/Нет) gets just that much, and the rest of the width
+    is shared among the text-heavy columns in proportion to their average
+    text length, so an even split never starves a long-text column while a
+    two-character column sits wide and empty. Each column keeps at least the
+    width of its longest word (capped) so words are not broken mid-way."""
+    cols = len(data[0])
+    longest = [max(len(r[c]) for r in data) for c in range(cols)]
+    avg = [sum(len(r[c]) for r in data) / len(data) for c in range(cols)]
+    longest_word = [max((len(w) for r in data for w in r[c].split()), default=1) for c in range(cols)]
+    natural = [max(min_pt, longest[c] * char_pt + pad_pt) for c in range(cols)]
+    # a column never gets narrower than its longest word (bold headers are wider than body text): no word is
+    # split mid-way and no 1-2 characters land alone on a new line
+    word_pt = char_pt + 1.2
+    floor = [max(min(natural[c], max(min_pt, min(longest_word[c], 24) * word_pt + pad_pt)),
+                 min(longest_word[c], 24) * word_pt + pad_pt) for c in range(cols)]
+    natural = [max(natural[c], floor[c]) for c in range(cols)]
+    if sum(natural) <= total_pt:   # everything fits on one line: spread the spare width by text mass
+        spare = total_pt - sum(natural)
+        mass = sum(avg) or 1
+        return [natural[c] + spare * avg[c] / mass for c in range(cols)]
+    widths = list(floor)
+    open_cols = set(range(cols))
+    spare = total_pt - sum(widths)
+    while spare > 0.5 and open_cols:
+        mass = sum(avg[c] for c in open_cols) or 1
+        grew = 0.0
+        for c in list(open_cols):
+            add = min(spare * avg[c] / mass, natural[c] - widths[c])
+            widths[c] += add
+            grew += add
+            if natural[c] - widths[c] < 0.01:
+                open_cols.discard(c)
+        spare -= grew
+        if grew < 0.01:
+            break
+    if spare > 0.5:   # all columns at natural width after rounding: hand the rest out evenly
+        widths = [w + spare / cols for w in widths]
+    return widths
+
+
 def build_table_fill_requests(table_el: dict[str, Any], data: list[list[str]], bold_header: bool = True) -> list[dict[str, Any]]:
     """Pure. Given a just-inserted (still-empty) table element and `data`
     (list of rows, each a list of per-column strings; row 0 is treated as
@@ -395,12 +439,20 @@ def build_table_fill_requests(table_el: dict[str, Any], data: list[list[str]], b
 
     fill_requests: list[dict[str, Any]] = []
     header_ranges: list[tuple[int, int]] = []
+
+    def units(s: str) -> int:   # Docs indices count UTF-16 code units
+        return len(s.encode("utf-16-le")) // 2
+
     for r, c, idx in sorted(points, key=lambda p: p[2], reverse=True):
         text = text_by_cell.get((r, c), "")
         if text:
             fill_requests.append({"insertText": {"location": {"index": idx}, "text": text}})
         if r == 0 and text:
-            header_ranges.append((idx, idx + len(text)))
+            # The bold runs AFTER every fill, and text inserted into earlier cells shifts this cell to the right.
+            # Using the pre-fill index bolded later header cells only partly (a multi-word header ended up half
+            # bold, and the one after it not bold at all).
+            shift = sum(units(text_by_cell.get((r2, c2), "")) for r2, c2, i2 in points if i2 < idx)
+            header_ranges.append((idx + shift, idx + shift + units(text)))
 
     bold_requests = [
         {

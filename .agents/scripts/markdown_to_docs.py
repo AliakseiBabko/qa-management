@@ -338,16 +338,34 @@ def append_table(docs, doc_id: str, rows: list[list[str]]) -> None:
     table_el = docs_editing.find_table_at_or_after(doc, at)
     cleaned = [[strip_inline(c)[0] for c in row] for row in rows]
     reqs = docs_editing.build_table_fill_requests(table_el, cleaned, bold_header=True)
+    # Content-based column widths: an even split leaves short columns (level codes) as wide as long-text ones.
+    style = doc.get("documentStyle", {})
+    page_w = style.get("pageSize", {}).get("width", {}).get("magnitude", 612)
+    margins = style.get("marginLeft", {}).get("magnitude", 72) + style.get("marginRight", {}).get("magnitude", 72)
+    widths = docs_editing.compute_table_column_widths(cleaned, page_w - margins)
+    start = table_el["startIndex"]
+    reqs = [{"updateTableColumnProperties": {
+        "tableStartLocation": {"index": start}, "columnIndices": [c],
+        "tableColumnProperties": {"widthType": "FIXED_WIDTH", "width": {"magnitude": w, "unit": "PT"}},
+        "fields": "widthType,width"}} for c, w in enumerate(widths)] + reqs
     if reqs:
         docs.documents().batchUpdate(documentId=doc_id, body={"requests": reqs}).execute()
 
 
 def append_image(docs, doc_id: str, uri: str, width_pt: float = 460) -> None:
+    # The image gets a paragraph of its own: without the closing newline the next block (a heading, a list
+    # item) was written into the image's paragraph and took over its style - e.g. a diagram became item 1.
     at = end_index(docs, doc_id)
+    rng = {"startIndex": at, "endIndex": at + 2}
     docs.documents().batchUpdate(documentId=doc_id, body={"requests": [
         {"insertInlineImage": {"location": {"index": at}, "uri": uri,
                                "objectSize": {"width": {"magnitude": width_pt,
-                                                        "unit": "PT"}}}}]}).execute()
+                                                        "unit": "PT"}}}},
+        {"insertText": {"location": {"index": at + 1}, "text": "\n"}},
+        {"deleteParagraphBullets": {"range": rng}},
+        {"updateParagraphStyle": {"range": rng,
+                                  "paragraphStyle": {"namedStyleType": "NORMAL_TEXT", "alignment": "CENTER"},
+                                  "fields": "namedStyleType,alignment"}}]}).execute()
 
 
 # ---------------------------------------------------------------------- main
