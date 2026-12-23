@@ -943,6 +943,14 @@ These are what actually runs day to day, once a project's folder already exists:
   `Templates/метрики_проекта_qa.md` §1.0) is excluded from the rebuilt
   registry entirely, not copied through with that value. Safe to rerun
   anytime after a `project_metrics` update.
+- `check_production_workload.py` — read-only comparison behind
+  `.agents/skills/m2-production-workload`: takes the production-workload
+  tool's table responses saved from the browser (`--tool-json`, one file per
+  page), an M2 surname and months, and prints paid/worked per person against
+  the old planned-load Sheet (`--sheet-id`, optional) and against tracked
+  hours, flagging `DIFF` and `UNTRACKED`. Exact full-name matching only.
+  Never calls the tool, never writes. Known gap: the Sheet side expects its
+  `Workload <year>` tab names and `Paid<Mon>` headers.
 - `refresh_timeline_registry.py` — same mechanical spirit as
   `refresh_project_registry.py`, but for events instead of health: pulls
   every project's `action_items` rows still `Статус = Открыто` into the
