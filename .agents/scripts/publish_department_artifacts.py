@@ -69,7 +69,7 @@ SHORTCUT_MIME = "application/vnd.google-apps.shortcut"
 M2_LANE = "20_M2_Project_Management"
 # (subfolder under the project, document name) - read the docstring before adding to this.
 ARTIFACTS = (
-    ("private", "project_development_plan"),
+    ("team_shared", "project_development_plan"),
     ("private", "project_metrics"),
     ("team_shared", "qa_process_metrics"),
 )

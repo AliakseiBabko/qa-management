@@ -24,14 +24,20 @@ PROJECT_PRIVATE_ROLES = {
     "project_metrics",
     "project_risk",
     "process_checklist",
-    "project_development_plan",
     "evidence_log",
     "action_items",
 }
-PROJECT_TEAM_SHARED_ROLES = {"qa_process_metrics"}
+# project_development_plan moved from private to team_shared on 2026-11-05 (M2
+# decision): it is the plan the whole project team follows, so everyone on the
+# project can read it. Readers still fall back to private/ for plans that have
+# not been moved yet (see LEGACY_PRIVATE_FALLBACK_ROLES).
+PROJECT_TEAM_SHARED_ROLES = {"qa_process_metrics", "project_development_plan"}
 PERSON_SHARED_ROLES = {"individual_metrics", "individual_development_plan"}
 PERSON_PRIVATE_ROLES = {"individual_risk", "m2_people_1to1_file"}
 FOLDER_ROLES = {"m2_input", "status_reports"}
+# Roles whose pre-2026-11-05 location was private/. Lookup only: new writes
+# always resolve to the canonical folder.
+LEGACY_PRIVATE_FALLBACK_ROLES = {"project_development_plan"}
 
 
 def q_escape(value: str) -> str:
@@ -167,6 +173,10 @@ def document_folder_candidates(
     )
     if legacy and all(item["id"] != legacy["id"] for item in candidates):
         candidates.append(legacy)
+    if role in LEGACY_PRIVATE_FALLBACK_ROLES:
+        private = find_folder_path(drive, project_folder_id, (PRIVATE_FOLDER,))
+        if private and all(item["id"] != private["id"] for item in candidates):
+            candidates.append(private)
     return candidates
 
 

@@ -24,16 +24,14 @@ class TestM2WorkspaceLayout(unittest.TestCase):
             "project_metrics",
             "project_risk",
             "process_checklist",
-            "project_development_plan",
             "evidence_log",
             "action_items",
         ):
             self.assertEqual(("private",), layout.canonical_folder_parts(role))
 
     def test_team_shared_path(self) -> None:
-        self.assertEqual(
-            ("team_shared",), layout.canonical_folder_parts("qa_process_metrics")
-        )
+        for role in ("qa_process_metrics", "project_development_plan"):
+            self.assertEqual(("team_shared",), layout.canonical_folder_parts(role))
 
     def test_person_visibility_paths(self) -> None:
         self.assertEqual(
@@ -63,6 +61,23 @@ class TestM2WorkspaceLayout(unittest.TestCase):
                 object(), "project", "individual_metrics", "Person A"
             )
         self.assertEqual([canonical, legacy], result)
+
+    def test_development_plan_candidates_prefer_team_shared_then_private(self) -> None:
+        team_shared = {"id": "team_shared"}
+        private = {"id": "private"}
+        root = {"id": "project", "name": ""}
+        with mock.patch.object(
+            layout, "find_folder_path", side_effect=[team_shared, private]
+        ):
+            result = layout.document_folder_candidates(
+                object(), "project", "project_development_plan"
+            )
+        self.assertEqual([team_shared, root, private], result)
+        with mock.patch.object(layout, "find_folder_path", side_effect=[private]):
+            other = layout.document_folder_candidates(
+                object(), "project", "project_risk"
+            )
+        self.assertEqual([private, root], other)
 
     def test_project_people_union_public_and_private(self) -> None:
         public = {"id": "public"}

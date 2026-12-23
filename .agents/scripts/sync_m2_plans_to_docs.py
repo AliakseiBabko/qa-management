@@ -5,7 +5,7 @@ Development plans are narrative documents (business context, current state,
 a plan broken into review horizons, open decisions, risks) rather than
 tabular records, so they are stored as Google Docs instead of Google Sheets:
 
-- 20_M2_Project_Management/<Project>/private/project_development_plan
+- 20_M2_Project_Management/<Project>/team_shared/project_development_plan
 - 20_M2_Project_Management/<Project>/people/<Person>/shared/individual_development_plan
 
 Any pre-existing Sheet with the same title is archived (renamed and moved into

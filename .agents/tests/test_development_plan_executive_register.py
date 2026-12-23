@@ -184,10 +184,9 @@ class SilenceIsNotAnEmptySectionTests(unittest.TestCase):
             "a confident-sounding invented one is a worse failure", self.text
         )
 
-    def test_unanswerable_items_become_one_line_questions(self):
-        self.assertIn(
-            "becomes one line in `Открытые вопросы`", self.text
-        )
+    def test_unanswerable_items_become_m2_input_questions(self):
+        self.assertIn("becomes a question in the project's `m2_input`", self.text)
+        self.assertIn("The plan has no open-questions section", self.text)
 
 
 class SynthesisNotFactInventoryTests(unittest.TestCase):

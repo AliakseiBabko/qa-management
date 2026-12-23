@@ -74,9 +74,11 @@ carries M2's best current read.
 - **Do not overreach either.** Missing a hypothesis is a failure; a
   confident-sounding invented one is a worse failure, because it survives
   into decisions unchallenged. Confidence must match the signal.
-- **What genuinely cannot be inferred** becomes one line in `Открытые
-  вопросы` — a question addressed to a named person — not the body of a
-  section.
+- **What genuinely cannot be inferred** becomes a question in the
+  project's `m2_input` (addressed to a named person), never a section of
+  this document. The plan has no open-questions section: it records what is
+  known and what will be done, and a question that does not block the
+  reading belongs on the M2 page, not here.
 
 ## Synthesis, Not A Fact Inventory
 
@@ -125,6 +127,16 @@ unavailable): `план_развития_проекта_<Project>_YYYY-MM-DD.md`
   preserving whatever section structure the Doc currently happens to have —
   see the parallel note in `m2-individual-development-plan`'s
   document-contract for why this matters.
+- **Monthly review cycle (M2 decision 2026-11-05).** Every active project's
+  plan is reviewed once a month: `Review cycle: monthly` in the metadata
+  line, `Следующий review` a weekday about one month after the last review.
+  Each review ends with the next review logged in the project's
+  `action_items` as a `Дедлайн` row (so it lands in the Calendar), then
+  `refresh_all_timeline_views.py`. A missed review date is a defect, not a
+  note: review, or move the date and say why in `evidence_log`.
+- **Visibility.** The plan lives in `team_shared` and is readable by the
+  whole project team, so it carries no person-level judgments about named
+  colleagues (those belong in `individual_risk` / `project_metrics`).
 - Append source traceability to the project `evidence_log` Sheet.
 - Create a separate dated snapshot only for a formal reporting event (e.g. a
   monthly business review) or when the user explicitly asks for one.
@@ -145,7 +157,8 @@ evidence for it (see `m2-role/m2-metrics-calibration.md`, Template Consistency).
 A section with no direct client statement behind it is still written: give
 M2's inferred read of it, marked `(гипотеза M2)`, per "Silence Is Not An
 Empty Section" above. Only what genuinely cannot be inferred at all becomes
-a line in `Открытые вопросы` — never a section body reading "нет данных".
+a question in `m2_input` — never a section body reading "нет данных" and
+never a section of this document.
 
 1. **Title** — `<Project> — план развития проекта`, followed by a short
    metadata line (Обновлено / Review cycle / Следующий review). Refresh both
@@ -212,9 +225,9 @@ a line in `Открытые вопросы` — never a section body reading "н
     risk": business risk, project/product risk, development risk, QA/process
     risk (matches `../qa-management-roles/references/m2-role/m2-risk-rules.md` Risk
     Rules).
-11. **Открытые вопросы** — missing information and questions that need a
-    stakeholder's answer, if any. Name it for what it actually is (things we
-    don't know or can't confirm yet), not "decisions."
+There is no `Открытые вопросы` section (removed 2026-11-05 by M2 decision):
+the plan summarizes what is known and what we are going to do, so the reader
+sees status and next steps. Questions to stakeholders go to `m2_input`.
 
 There is no `Источники` section. It was §12 until 2026-09-07 and is now
 prohibited outright — see "Audience And Register" above.

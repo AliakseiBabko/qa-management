@@ -39,7 +39,7 @@ writing a line.
 
 1. Start from business/project context: how the project creates value, what the client/business needs, and what success means.
 2. Write the plan as prose organized under headings (see `references/plan-schema.md` for the section skeleton), not as rows in a table.
-3. Cover, in order: business focus, client expectations, the value QA brings, expansion/upsell opportunities (see `presale-upsell-rules.md`), success against the client's own criteria, current state (by stream/initiative where relevant), the plan split into date-bound near-term steps and undated directions, metrics, risks, and open questions. There is no sources section.
+3. Cover, in order: business focus, client expectations, the value QA brings, expansion/upsell opportunities (see `presale-upsell-rules.md`), success against the client's own criteria, current state (by stream/initiative where relevant), the plan split into date-bound near-term steps and undated directions, metrics, and risks. There is no sources section. There is no open-questions section either: a question that cannot be answered from evidence goes to `m2_input`, not into the plan.
 4. Each plan item should carry its owner and success criterion inline in the sentence or bullet, not as separate table columns.
 5. Cover project movement, business/client value, QA/process value, staffing/continuity, communication, and role/value growth where evidence supports it.
 6. Use evidence from the source corpus; keep uncertainty explicit — but a
@@ -47,6 +47,7 @@ writing a line.
    infer the read from what the client funds, staffs, escalates, constrains,
    and ignores, mark it `(гипотеза M2)`, and name the signal it rests on.
    Never leave a section reading "нет данных".
+6a. Review cycle is monthly: set `Review cycle: monthly` and a weekday `Следующий review` about a month out, and log that review as a `Дедлайн` row in the project's `action_items` (see `plan-schema.md`, Versioning). The Doc lives in `team_shared` and is readable by the whole team.
 7. Update the living Doc in place — replace the content of each section it affects, rather than appending a new dated copy or a trailing "Update YYYY-MM-DD" block. Google Docs version history already preserves prior revisions, so the document itself never narrates its own edits.
 
 ## Guardrails

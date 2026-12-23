@@ -113,7 +113,6 @@ Each project folder follows this shape:
 ├── private/                              <-- Unshared (M2/M3 only)
 │   ├── project_risk.gsheet               <-- Living 2-tab workbook (Summary + Risk Items)
 │   ├── process_checklist.gsheet
-│   ├── project_development_plan.gdoc
 │   ├── project_metrics.gsheet            <-- Living Sheet with composite identity
 │   ├── evidence_log.gsheet               <-- Append-only source & routing log
 │   ├── action_items.gsheet
@@ -123,6 +122,7 @@ Each project folder follows this shape:
 │       ├── individual_risk.gsheet
 │       └── <Person> 1to1.gsheet
 ├── team_shared/                          <-- Shared only with this project's QA team
+│   ├── project_development_plan.gdoc     <-- The plan the whole team follows (moved here 2026-11-05)
 │   └── qa_process_metrics.gsheet
 └── people/<Person>/                      <-- Shared explicitly with <Person> (Viewer/Editor)
     ├── individual_development_plan.gdoc

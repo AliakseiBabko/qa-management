@@ -345,7 +345,7 @@ class KeyAnchorsPresentInOwningModuleTests(unittest.TestCase):
         good = [
             r"private\project_risk",
             r"private\process_checklist",
-            r"private\project_development_plan",
+            r"team_shared\project_development_plan",
             r"private\project_metrics",
             r"team_shared\qa_process_metrics",
             r"private\evidence_log",
@@ -353,7 +353,7 @@ class KeyAnchorsPresentInOwningModuleTests(unittest.TestCase):
         bad = [
             "privateproject_risk",
             "privateprocess_checklist",
-            "privateproject_development_plan",
+            "team_sharedproject_development_plan",
             "privateproject_metrics",
             "team_sharedqa_process_metrics",
             "privateevidence_log",

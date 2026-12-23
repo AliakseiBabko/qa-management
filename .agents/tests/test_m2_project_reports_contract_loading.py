@@ -290,7 +290,6 @@ class KeyAnchorsPresentInOwningModuleTests(unittest.TestCase):
         for item in (
             "Текущее состояние",
             "**План**",
-            "Открытые вопросы",
             "Риски проекта",
             "Источники",
         ):
