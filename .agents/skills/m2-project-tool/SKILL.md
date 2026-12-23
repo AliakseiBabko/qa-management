@@ -107,11 +107,24 @@ Flag, do not fix:
 3. Show the user the filled form content per project and get an explicit
    go for that project. Check `chat-binding-status` is `connected` first;
    if not, publishing will not reach the chat - fix Workflow A first.
-4. Fill the form in the browser and press `Create and publish`. Read the
-   project's `strategies` list back to confirm the entry exists; mention
-   that the chat message lands on the next polling cycle.
-5. Never publish to try the form out. The tool's own author tests on a
-   separate dev instance for exactly this reason.
+4. Publish, by one of two paths, after the user's go on the exact text:
+   - **Form** (the default until the request shape is captured): fill the
+     form in the browser and press `Create and publish`. Before pressing,
+     read every field's value back from the page - a typed rich-text entry
+     once landed in the focused Title field instead of its editor, and only
+     the read-back caught it.
+   - **API** (status reports only): send the same create request the form
+     sends, from the logged-in tool page with `fetch`, using the captured
+     request shape in `references/tool-reference.md` (Status Report Via
+     API). This removes typing errors and keeps the text byte-exact. If no
+     captured shape is recorded yet, publish through the form once while
+     recording the network request, write the shape down there, and use
+     the API path from the next report on.
+   Either way, read the project's `strategies` list back to confirm the
+   entry exists; mention that the chat message lands on the next polling
+   cycle.
+5. Never publish to try the form or the API out. The tool's own author
+   tests on a separate dev instance for exactly this reason.
 
 ## Workflow C - Project Risk
 
@@ -191,7 +204,10 @@ rights split by role.
 
 - No create, update, or delete call without the user's explicit approval
   of that exact item; read endpoints are free to use.
-- Never call write endpoints directly with `fetch`; use the UI form so the
+- The only write allowed directly with `fetch` is creating a status
+  report (Workflow B, API path), and only with the captured request shape
+  and the user's go on that exact payload. Everything else - risks, action
+  plans, indicator changes, edits, deletes - goes through the UI form so the
   tool's own validation and reason prompts run.
 - Do not copy real names, project names, or tool URLs into this repo;
   audit output is reported in chat or written to Drive only.

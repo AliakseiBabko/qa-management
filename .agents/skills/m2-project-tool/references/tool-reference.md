@@ -69,7 +69,7 @@ Activity type `Status report`, then:
 | Field | Control | Fill with |
 |---|---|---|
 | Department | combobox, default "No department" | `Quality Assurance` - pulls the QA team names into the chat message; with no department only a link to the whole team is attached |
-| Title | textarea | one short headline of the week |
+| Title | textarea | the sprint label and its dates only, e.g. `Спринт dd.mm–dd.mm`; the content goes in the sections |
 | Period | two date inputs | absolute from/to |
 | Status | combobox | 🟢 Green / 🟡 Yellow / 🔴 Red |
 | Delivery | rich text | delivery progress and blockers |
@@ -82,6 +82,34 @@ the strategy chat on the next polling cycle). The editors support bold,
 italic, strikethrough, bullet list, quote, link, inline code, code block.
 Stored as ProseMirror JSON (`deliveryNotes`, `projectUpdates`, `risks`,
 `upsales`).
+
+Read back from `/api/projects/<id>/strategies` after a form publish, an
+entry carries: `type: "status_meet"`, `unitId` (6 for QA), `title`,
+`periodFrom`/`periodTo` (`YYYY-MM-DD`), `status` (`green`/`yellow`/`red`),
+and each section as `{"type":"doc","content":[...],"version":1}`, where a
+bulleted section is one `bulletList` of `listItem` -> `paragraph` -> `text`
+nodes; empty sections are `null`.
+
+## Status Report Via API
+
+Captured from a form publish on 2026-10-19 (v1.2.3):
+
+- `POST /api/projects/<id>/strategies`, JSON body, session cookie;
+  response `201`.
+- Body fields: `type` (`"status_meet"`), `title`, `periodFrom`,
+  `periodTo` (`YYYY-MM-DD`), `status` (`green`/`yellow`/`red`),
+  `deliveryNotes`, `projectUpdates`, `risks`, `upsales`, `unitId` (6 for QA).
+- Each rich-text section is
+  `{"version":1,"type":"doc","content":[{"type":"bulletList","content":[{"type":"listItem","content":[{"type":"paragraph","content":[{"type":"text","text":"..."}]}]}, ...]}]}`.
+  An empty section is left out of the body (read back as `null`; the chat
+  message then prints "No upsales" for an empty Upsales).
+- The relayed chat message adds a header (project, reporter, period, the
+  department's team names) above the sections; it arrived within a minute.
+
+The API path is: build the body from the approved text,
+send it with `fetch` from a logged-in tool page (same-origin session, no
+token handling), check the response status, then read the `strategies`
+list back and compare every field with what was approved.
 
 ## Setup-Audit Snippet
 
