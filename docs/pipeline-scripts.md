@@ -943,6 +943,15 @@ These are what actually runs day to day, once a project's folder already exists:
   `Templates/метрики_проекта_qa.md` §1.0) is excluded from the rebuilt
   registry entirely, not copied through with that value. Safe to rerun
   anytime after a `project_metrics` update.
+- `check_qa_metrics_freshness.py` — read-only staleness check of every
+  active M2 project's `qa_process_metrics` Sheet, so nobody opens the Sheets
+  one by one. The agreed cadence is an update every 2 weeks (each project on
+  its own sprint schedule). For each project it prints the Drive last-edit
+  date and editor, the newest sprint column that actually holds a value (an
+  empty column header does not count, and formatting/migration scripts can
+  bump the edit time), and a `STALE` flag when the last edit is older than
+  `--max-age-days` (default 14). Projects whose `Статус проекта` is
+  `Не активен` are skipped. Never writes to Drive.
 - `check_production_workload.py` — read-only comparison behind
   `.agents/skills/m2-production-workload`: takes the production-workload
   tool's table responses saved from the browser (`--tool-json`, one file per
