@@ -16,7 +16,6 @@ from sync_m2_source_docs_to_sheets import (
     build_project_risk_tabs_data,
     col_label,
     merge_evidence,
-    merge_individual_metrics,
     upsert_multi_tab_sheet,
 )
 
@@ -81,20 +80,6 @@ class MultiTabProjectRiskTests(unittest.TestCase):
 
 
 class MergeLogicTests(unittest.TestCase):
-    def test_merge_individual_metrics_deduplication(self):
-        header = ["Проект", "Сотрудник", "Период", "Role / Stream", "Метрика", "Показатель", "Baseline", "Target", "Evidence Status", "Data Confidence", "Пояснение", "Owner", "Тренд"]
-        existing = [
-            header,
-            ["<P>", "<Person>", "2026-08", "AQA", "Автопокрытие", "60%", "40%", "80%", "observed", "Высокая", "old", "M2", "Позитивный"]
-        ]
-        new_rows = [
-            ["<P>", "<Person>", "2026-08", "AQA", "Автопокрытие", "65%", "40%", "80%", "observed", "Высокая", "updated", "M2", "Позитивный"]
-        ]
-        merged = merge_individual_metrics(existing, new_rows, header)
-        self.assertEqual(len(merged), 2)
-        self.assertEqual(merged[1][5], "65%")
-        self.assertEqual(merged[1][10], "updated")
-
     def test_merge_evidence_deduplication(self):
         existing = [
             ["date", "source", "source_type", "project", "routed_to", "notes"],

@@ -251,9 +251,19 @@ class IndividualBaselineTests(unittest.TestCase):
             self.catalog,
         )
 
-    def test_sprint_lives_inside_pokazatel_not_a_new_column(self):
-        self.assertIn("18 тикетов / 21 SP (спринт 2026-S14, 19.08-01.09)", self.schema)
-        self.assertIn("Do not add a period column", self.schema)
+    def test_one_row_per_metric_one_column_per_period(self):
+        self.assertIn("One row per metric, one column per sprint or period", self.schema)
+        self.assertIn("then one column per period", self.schema)
+
+    def test_individual_csv_template_is_wide(self):
+        import csv
+
+        path = TEMPLATES_DIR / "метрики_qa_по_проекту.csv"
+        with open(path, encoding="utf-8", newline="") as handle:
+            rows = list(csv.reader(handle))
+        self.assertEqual(rows[0][:3], ["Метрика", "Что показывает", "Тренд"])
+        self.assertEqual(len(rows), 6)
+        self.assertEqual({len(row) for row in rows}, {len(rows[0])})
 
     def test_schema_reframes_the_old_blanket_ban(self):
         self.assertIn(
@@ -265,7 +275,7 @@ class IndividualBaselineTests(unittest.TestCase):
 
     def test_schema_trend_rule_uses_three_sprint_average(self):
         self.assertIn(
-            "compare against the rolling average of the previous three sprints",
+            "compare the last sprint with the rolling average of the previous three sprints",
             self.schema,
         )
 

@@ -3,12 +3,17 @@
 Scope: `individual_metrics` Sheet purpose, catalog-driven metric selection, the automation-metric boundary, expected output, versioning, scope, and row schema.
 
 Primary final output is a Google Sheet in
-`20_M2_Project_Management\<Project>\people\<Person>\shared`, with local CSV fallback.
+`20_M2_Project_Management\<Project>\private\people\<Person>`, with local CSV fallback.
 Preserve the CSV template columns as the Sheet schema.
 
-This table is deliberately short and self-explanatory: every row should be
-readable on its own, with no column whose meaning needs an explanation
-elsewhere. Anything that needs explaining — why a metric matters, what
+**This Sheet is private to M2** (M2 decision, 2026-12-28; before that it was
+defined as employee-visible). Never share it with the engineer and never
+link it from a document the engineer reads. What the engineer should know
+goes into `individual_development_plan`, in wording meant for them.
+
+This table answers one question: how is this person doing sprint by sprint,
+and which way is it moving. It is not a log of 1:1 talking points. It is
+short and self-explanatory: every row should be readable on its own. Anything that needs explaining — why a metric matters, what
 "attention" means for this person, what to do about a bad number, additional
 context — belongs in the individual development plan, not in this table.
 
@@ -38,9 +43,9 @@ individual-tier definitions rather than duplicating them.
   something rather than looking like an oversight (see `m2-role/m2-metrics-calibration.md`,
   Template Consistency). Don't substitute a similar-but-different local
   metric for a Core one without a real reason. If a Core metric genuinely
-  can't be collected right now, the row still exists: leave `Показатель`
-  blank and put the specific reason in `Пояснение` (e.g. "нет тега
-  production/pre-release в трекере") — never omit the row itself because
+  can't be collected right now, the row still exists: leave the period
+  cell blank or write the specific reason in it (e.g. "сбор не
+  настроен") — never omit the row itself because
   data is missing.
 - Additional (non-Core) metrics: pick from the catalog whatever the project
   actually has data for. Unlike Core metrics, these are not a fixed set
@@ -49,7 +54,7 @@ individual-tier definitions rather than duplicating them.
   simply doesn't use.
 - Prefer what's already in the tracker/CI without extra manual bookkeeping —
   a metric that needs manual counting every time will not get maintained.
-- For quantitative metrics, always state the formula/source in `Пояснение` —
+- For quantitative metrics, state the formula once in `Что показывает` —
   a number with no explanation of where it came from is not usable.
 - Fix definitions up front and do not revise them after the fact (do not
   drop flaky tests from the denominator, do not change the critical-flow
@@ -95,7 +100,7 @@ One individual metrics-oriented report format.
 
 Suggested target folder:
 
-`G:\My Drive\QA_Management\20_M2_Project_Management\<Project>\people\<Person>\shared`
+`G:\My Drive\QA_Management\20_M2_Project_Management\<Project>\private\people\<Person>`
 
 Suggested naming pattern:
 
@@ -103,20 +108,15 @@ Suggested naming pattern:
 
 ## Versioning
 
-- `individual_metrics` is a current-state dashboard, same as
-  `project_metrics` — one row per (`Проект`, `Сотрудник`, `Метрика`). New
-  evidence updates that row in place (new `Дата`, new `Показатель`, new
-  `Пояснение`); it does not add a second row for a metric that already has
-  one. A real intake once appended a fresh dated row instead of updating
-  the existing one, which is exactly the duplicate-row failure this rule
-  exists to prevent — see `m2-role/m2-cascading-updates.md`, Cascading Updates, for the
-  same discipline applied to `project_metrics`.
-- Deduplicate on (`Проект`, `Сотрудник`, `Метрика`) — `Дата` is not part of
-  the key; it is the row's own "as of" field and gets overwritten along
-  with `Показатель`/`Пояснение`/`Тренд` when the row updates.
-- If a metric's evolution over time is itself worth keeping (not just its
-  current value), that belongs in `evidence_log` (already append-only) or
-  a dedicated history table — not as a second current row in this sheet.
+- One row per metric, one column per sprint or period, newest on the right.
+  History is the row read left to right, the same shape as
+  `qa_process_metrics`. New evidence fills or corrects the cell of its own
+  period and then `Тренд`; it never adds a second row for a metric.
+- Never overwrite an older period with a newer fact, and never append a
+  dated "Обновлено" note inside a cell.
+- A talking point from a 1:1 (an initiative, a gap, an onboarding story) is
+  not a row. It goes to the 1to1 record, and into the development plan when
+  it changes the plan.
 - Append source traceability to the project `evidence_log`.
 - If a predecessor's differently-structured metrics data already exists for
   a person when this schema is first applied, preserve it as a same-folder
@@ -140,46 +140,44 @@ Suggested naming pattern:
 
 ## Schema
 
-Use exactly the columns in `Templates\метрики_qa_по_проекту.csv` — 8 columns,
-nothing more:
+Three fixed columns from `Templates\метрики_qa_по_проекту.csv`, then one
+column per period:
 
-1. `Проект`
-2. `Сотрудник`
-3. `Дата` — date of this snapshot (a single date, not a range/period).
-   This is why the sprint-scoped Core rows (`Перформанс`,
-   `Git-активность за спринт (AQA)`) carry their sprint inside
-   `Показатель` — e.g. `18 тикетов / 21 SP (спринт 2026-S14,
-   19.08-01.09)`. Do not add a period column; the project's sprint
-   calendar lives in `project_metrics`'s `Ритм спринтов` row.
-4. `Роль / stream` — leave empty when the project has no streams; keep the
-   column so the schema stays usable across projects that do have them.
-5. `Метрика` — name from the catalog.
-6. `Показатель` — the actual fact/count/ratio (e.g. `24 завершённых задачи`,
-   `6 багов, 0 невалидных`), not a 1-5 rating.
-7. `Пояснение` — not just "where the number came from," but the achievement
-   and the gap: what's already working, and specifically what's missing to
-   reach a better value. This applies to qualitative Core metrics too, e.g.
-   `Соответствие ожиданиям клиента (грейд): Требует поддержки — уверенно
-   тестирует новые фичи, но пока не расследует production-инциденты без
-   помощи lead'а`. Do not put a raw source file path here; that
-   traceability already lives in `evidence_log`. For
-   `Соответствие ожиданиям клиента (грейд)` specifically, do not restate the
-   `Перформанс` number as the explanation — it's a volume/velocity number,
-   not seniority fit; use feedback and task-complexity/autonomy evidence
-   instead. For `Обратная связь клиента/команды`, name who the
-   feedback is actually from (client vs. team vs. self-report) — do not
-   default to "тимлид" on a project that has no team lead role.
-   `Вклад в проект` is not a row in this table — it lives in
-   `project_metrics` instead, since this Sheet is visible to the employee
-   it's about and that conclusion is M2's private judgment.
-8. `Тренд` — filled once there is a prior value to compare against (the
-   previous `Показатель` this row held, found via `evidence_log` if the
-   row itself was already overwritten in place); leave blank on the
-   first-ever value for a metric. For `Перформанс` and
-   `Git-активность за спринт (AQA)`, compare against the rolling average
-   of the previous three sprints rather than the single previous value
-   (±20% is `Стабильный`), and leave it blank until three sprints of
-   history exist — otherwise a holiday week reads as a performance drop.
+1. `Метрика` — name from the catalog; the 5 Core rows always come first, in
+   catalog order. Add at most 2-3 role metrics below them.
+2. `Что показывает` — a short definition of the metric and its scale. The
+   same text for every person; no findings, numbers, or causes.
+3. `Тренд` — one word or a short phrase: `Растёт`, `Стабильный`,
+   `Снижается`, `Улучшается`, `Ухудшается`, or `Недостаточно данных`. For
+   `Перформанс` and `Git-активность за спринт (AQA)`, compare the last
+   sprint with the rolling average of the previous three sprints (±20% is
+   `Стабильный`) and write `Недостаточно данных` until that history exists,
+   otherwise a holiday week reads as a performance drop. For level metrics,
+   compare the levels themselves: the same level twice is `Стабильный`.
+4. Period columns — the project's own sprints, named as in
+   `qa_process_metrics` (`Спринт 5 (12.10-23.10)`). Where a project has no
+   sprints or no numbers, use months. Do not record an interval nobody
+   measured as zero.
+
+Period cell: the number, or the level word plus at most ten words of fact
+(`Повышенная: много ручной проверки`). `нет новых данных` means nobody
+collected it that period; an empty cell means the period is not filled yet.
+Mark a self-reported or proposed level as `(предварительно)`.
+
+Per metric:
+
+- `Соответствие ожиданиям клиента (грейд)`: do not justify it with the
+  `Перформанс` number, which shows volume, not seniority fit; use feedback
+  and task complexity/autonomy evidence.
+- `Обратная связь клиента и команды`: say who the feedback is from. The
+  engineer's own retelling is `Нейтральная` until someone else confirms it.
+- `Git-активность`: `Не применимо: ручное тестирование` on a manual stream.
+- `Вклад в проект` is not a row here. It lives in `project_metrics`.
+
+Sheets created before 2026-12-28 used 8 long-format columns (`Проект`,
+`Сотрудник`, `Дата`, ...). When one is next touched, copy it to
+`individual_metrics_до_<date>` in the same private folder and rebuild it in
+this shape.
 
 ## Source Priority
 
@@ -202,8 +200,8 @@ nothing more:
   calibrated across teams, and lines of code track the stack more than
   the person. The only question they answer is whether this person's own
   dynamics changed under the same parameters and approach. Where scope,
-  task size, estimates, or cadence are unstable, say so in `Пояснение`
-  and read the trend more loosely — do not drop the row.
+  task size, estimates, or cadence are unstable, say so next to
+  the trend and read it more loosely — do not drop the row.
 - If the person is constrained by project context, such as vague requirements, missing process, overload, access limits, unclear QA ownership, or senior-level expectations for a junior QA, note that in the individual development plan (not in this table) and choose metrics that separate personal contribution from project constraints.
 - Core metrics feed the project-level `project_metrics` rollup automatically (see that skill's contract) precisely because they use a shared name and calculation method — this is the mechanism that connects individual and project metrics, so do not rename or redefine a Core metric locally even if a project-specific variant would read more naturally.
 - Keep person-level conclusions scoped to contribution and constraints. Do not imply project-level health from one person unless that person's role or stream materially affects the overall project picture.

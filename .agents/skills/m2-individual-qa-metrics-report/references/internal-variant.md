@@ -6,7 +6,7 @@ writing or updating this Sheet.
 
 `individual_risk` is a second, separate Sheet per person —
 `private\people\<Person>\individual_risk`, separated from the
-employee-facing `individual_metrics` but never shared with that employee
+also private `individual_metrics`, and never shared with that employee
 (see `google-workspace/api-sharing-editing.md`, Sharing Safety). It exists
 because M2 sometimes has a real, evidence-based read that isn't ready — or
 isn't appropriate — to put in front of the employee: a subjective doubt
@@ -77,8 +77,8 @@ Columns (see `Templates\individual_risk.csv`):
   it — the same discipline as any other project-level rollup input, not a
   shortcut around it.
 - When something recorded here becomes solid enough to share, promote a
-  sanitized version of it into `individual_metrics` or
-  `individual_development_plan`'s `Фокус развития` — do not just widen
+  sanitized version of it into `individual_development_plan`'s
+  `Фокус развития` (the document the engineer reads) — do not just widen
   access to this Sheet.
 
 ## History

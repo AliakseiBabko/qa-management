@@ -119,14 +119,14 @@ Each project folder follows this shape:
 │   ├── m2_input/m2_input.gdoc            <-- Formal decision gate (dated rounds)
 │   ├── status_reports/
 │   └── people/<Person>/                  <-- Unshared (M2 private 1:1s & risks)
+│       ├── individual_metrics.gsheet     <-- M2-only per-sprint metrics and trend (moved here 2026-12-28)
 │       ├── individual_risk.gsheet
 │       └── <Person> 1to1.gsheet
 ├── team_shared/                          <-- Shared only with this project's QA team
 │   ├── project_development_plan.gdoc     <-- The plan the whole team follows (moved here 2026-11-05)
 │   └── qa_process_metrics.gsheet
 └── people/<Person>/                      <-- Shared explicitly with <Person> (Viewer/Editor)
-    ├── individual_development_plan.gdoc
-    └── individual_metrics.gsheet
+    └── individual_development_plan.gdoc
 ```
 
 > [!CAUTION]

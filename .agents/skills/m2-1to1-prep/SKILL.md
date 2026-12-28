@@ -39,10 +39,10 @@ project."
 
 ## Source Order
 
-1. That person's `individual_metrics` — every row with a blank `Показатель`
-   is a candidate question; use its `Пояснение` to phrase what's actually
-   missing (e.g. a blank Нагрузка row whose Пояснение says "субъективная
-   нагрузка не обсуждалась" becomes "how does your workload actually feel
+1. That person's `individual_metrics` — every row whose newest
+   period cell is blank, or whose `Тренд` is `Недостаточно данных`, is a
+   candidate question; use `Что показывает` to phrase what's actually
+   missing (e.g. a blank newest cell in the Нагрузка row becomes "how does your workload actually feel
    right now — sustainable, or are you stretched?").
 2. That person's `individual_development_plan` — open items in `Ближайшие
    шаги`/`Направления развития` that are due, close to due, or owned by

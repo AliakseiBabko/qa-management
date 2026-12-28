@@ -289,8 +289,9 @@ def reformat_sheet(services: dict[str, Any], spreadsheet_id: str, name: str = ""
 def get_project_person_folder(services: dict[str, Any], project: str, person: str) -> tuple[dict[str, Any], dict[str, Any]]:
     """Resolve (project_folder, person_folder) under
     20_M2_Project_Management/<project>/people/<person>/shared - the canonical
-    employee-visible folder used by individual_metrics and
-    individual_development_plan. This replaces the repeated
+    employee-visible folder used by individual_development_plan
+    (individual_metrics lives in private/people/<person>; resolve it with
+    m2_workspace_layout.find_document). This replaces the repeated
     m2_root -> project -> people -> person lookup that was hand-rolled at
     the top of apply-1to1-findings-style scripts (a
     copy-paste source of at least one real IndexError). Uses
@@ -306,7 +307,7 @@ def get_project_person_folder(services: dict[str, Any], project: str, person: st
     from m2_workspace_layout import ensure_document_folder
 
     person_folder = ensure_document_folder(
-        drive, project_folder["id"], "individual_metrics", person
+        drive, project_folder["id"], "individual_development_plan", person
     )
     return project_folder, person_folder
 

@@ -44,22 +44,22 @@ class IndividualMetricsCurrentStateTests(unittest.TestCase):
     def test_no_longer_documented_as_append_only_history(self):
         self.assertNotIn("append-only history of snapshots", self.normalized)
 
-    def test_documented_as_current_state_dashboard(self):
-        self.assertIn("current-state dashboard", self.normalized)
-        self.assertIn(
-            "one row per (`Проект`, `Сотрудник`, `Метрика`)".replace("`", "`"),
-            self.normalized,
-        )
+    def test_never_a_second_row_for_a_metric(self):
+        self.assertIn("never adds a second row for a metric", self.normalized)
 
-    def test_dedup_key_excludes_date(self):
-        self.assertIn(
-            "Deduplicate on (`Проект`, `Сотрудник`, `Метрика`)", self.normalized
-        )
-        self.assertIn("`Дата` is not part of", self.normalized)
+    def test_not_a_log_of_talking_points(self):
+        self.assertIn("It is not a log of 1:1 talking points", self.normalized)
 
-    def test_history_belongs_in_evidence_log_not_second_row(self):
-        self.assertIn("second row", self.normalized)
+    def test_sheet_is_private_to_m2(self):
+        self.assertIn("private to M2", self.normalized)
         self.assertIn("evidence_log", self.normalized)
+
+    def test_plan_contract_does_not_link_private_sheet(self):
+        plan = _normalized(
+            _read("m2-individual-development-plan/references/document-contract.md")
+        )
+        self.assertIn("never links to or quotes the private Sheet", plan)
+        self.assertIn('Never append a dated "Обновление <date>" block', plan)
 
 
 class IndividualMetricsInternalVariantCurrentStateTests(unittest.TestCase):

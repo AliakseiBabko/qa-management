@@ -61,7 +61,11 @@ Before starting a live Drive pass:
 1. Update the person's `individual_metrics`/`individual_development_plan`
    directly with whatever the transcript factually supports (Cascading
    Updates step 1) — no gate needed for direct, evidence-backed person-level
-   facts.
+   facts. Update in place: fill the metrics cell of the current period, and
+   rewrite the affected plan sections. Never add a metrics row for a talking
+   point and never append an "Обновление <date>" block to the plan; the
+   meeting's own details belong in the 1to1 record. The plan is read by the
+   engineer, the metrics Sheet is private to M2.
 2. If the transcript's content would change a `project_risk`/
    `project_development_plan` conclusion, route it through `m2_input` using
    `pipeline_common.add_questions()` — it auto-opens a new round or extends

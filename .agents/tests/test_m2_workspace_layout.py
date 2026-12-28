@@ -36,6 +36,10 @@ class TestM2WorkspaceLayout(unittest.TestCase):
     def test_person_visibility_paths(self) -> None:
         self.assertEqual(
             ("people", "Person A", "shared"),
+            layout.canonical_folder_parts("individual_development_plan", "Person A"),
+        )
+        self.assertEqual(
+            ("private", "people", "Person A"),
             layout.canonical_folder_parts("individual_metrics", "Person A"),
         )
         self.assertEqual(
@@ -58,9 +62,20 @@ class TestM2WorkspaceLayout(unittest.TestCase):
             layout, "find_folder_path", side_effect=[canonical, legacy]
         ):
             result = layout.document_folder_candidates(
-                object(), "project", "individual_metrics", "Person A"
+                object(), "project", "individual_development_plan", "Person A"
             )
         self.assertEqual([canonical, legacy], result)
+
+    def test_individual_metrics_falls_back_to_old_shared_folder(self) -> None:
+        private = {"id": "private-person"}
+        shared = {"id": "old-shared"}
+        with mock.patch.object(
+            layout, "find_folder_path", side_effect=[private, None, shared]
+        ):
+            result = layout.document_folder_candidates(
+                object(), "project", "individual_metrics", "Person A"
+            )
+        self.assertEqual([private, shared], result)
 
     def test_development_plan_candidates_prefer_team_shared_then_private(self) -> None:
         team_shared = {"id": "team_shared"}

@@ -42,7 +42,7 @@ headed sections, not one row per focus area. Do not flatten it into a Sheet.
     generic technical focus item.
 5. Tie the plan to the project context without turning it into a project-level plan.
 6. Use concrete, observable success criteria.
-7. Update the living Doc in place — replace section content rather than appending a new dated copy. Google Docs version history already preserves prior revisions.
+7. Update the living Doc in place — replace section content; never append a dated update block or a new dated copy. Google Docs version history already preserves prior revisions.
 
 ## Guardrails
 

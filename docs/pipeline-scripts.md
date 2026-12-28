@@ -834,8 +834,10 @@ These are what actually runs day to day, once a project's folder already exists:
   refuses to write an invalid level. Sets `Дата обновления` to today
   automatically whenever a content field actually changes. Dry-run by
   default; `--apply` writes.
-- `sync_m2_source_docs_to_sheets.py` — syncs source docs into `evidence_log`
-  and `individual_metrics` Sheets (real append-only merge, not overwrite).
+- `sync_m2_source_docs_to_sheets.py` — syncs source docs into the
+  `evidence_log` Sheet (real append-only merge, not overwrite).
+  `individual_metrics` is never created or changed here: it is a wide
+  per-sprint table that M2 maintains.
   `project_risk` and `project_metrics` are bootstrap-only: it creates a
   rough first-pass Sheet from mechanical extraction if one doesn't exist
   yet, but never touches either once a real one exists — both need M2's own

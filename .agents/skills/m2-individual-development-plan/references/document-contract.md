@@ -5,11 +5,13 @@ Primary final output is a Google Doc in
 fallback. This is a narrative document: one living Doc per person, not a row
 per focus area.
 
-This Doc and `individual_metrics` are two halves of one whole: the Sheet
-holds only values and a short explanation of each; this Doc carries
-everything else — why a metric matters, what's missing from it, what's
-actually going on, and what to do about it. Never duplicate metric values
-here — link to the Sheet instead.
+**The engineer reads this Doc** (shared with them as viewer), while
+`individual_metrics` is M2's private Sheet. So this Doc never links to or
+quotes the private Sheet, and it contains only what M2 would say to the
+person directly. Keep out: client complaints quoted verbatim, talk of
+replacement, rates or pay, risk levels, other people's private remarks, and
+unconfirmed information about the client. Share it only after M2 has read
+the current text.
 
 ## Purpose
 
@@ -52,6 +54,10 @@ unavailable): `план_развития_qa_<Project>_<Person>_YYYY-MM-DD.md`
   repeat. Before writing, read the current Doc in full and carry forward
   every fact that's still true, updating or removing only what the new
   source actually supersedes.
+- Never append a dated "Обновление <date>" block. That habit once buried the
+  current plan under months of history. Rewrite the affected sections so the
+  Doc always reads as today's plan, 1-2 pages long. The past gets one short
+  list, `Что изменилось за последние месяцы`, three or four lines at most.
 - Append source traceability to the project `evidence_log` Sheet.
 - Create a separate dated snapshot only for a formal reporting event or when
   the user explicitly asks for one.
@@ -83,13 +89,12 @@ dropping the section.
 2. **Роль на проекте** — who this person is, what they actually do, and what
    is expected of them. This is the role description and the expectations
    combined — not a skills résumé and not a separate "context" section.
-3. **Метрики** — a hyperlink to the person's `individual_metrics` Sheet, plus
-   prose covering what the Sheet itself cannot: which core metrics are
-   missing and why, how the ones that exist get collected, and why a metric
-   was substituted or adjusted for this project if it was. Never restate the
-   Sheet's actual values here.
-4. **Текущее состояние** — a short narrative of how things actually stand
-   right now, informed by the metrics but not a row-by-row recap of them.
+3. **Метрики** — which numbers the person fills in themselves, a hyperlink to
+   the project's `qa_process_metrics`, and what is missing and why. Never
+   link the private `individual_metrics` Sheet or restate its assessments.
+4. **Текущее состояние** — short bullets on how things stand right now
+   (strengths, load, what is in the way), then the sub-heading `Что
+   изменилось за последние месяцы`.
 5. **Фокус развития** — the specific growth areas. Each item must
    answer **how it grows the role**: influence, responsibility, trust,
    visibility to the client/team, the project's dependency on this person.
@@ -99,8 +104,7 @@ dropping the section.
 6. **План действий** — split into two groups instead of fixed calendar
    horizons (2 weeks / 1 month / 30/60/90 days), which create a false sense of
    long-range forecast under Agile:
-   - **Ближайшие шаги** — tied to a specific date/sprint. Each item: action +
-     date or "by end of sprint" + success criterion.
+   - **Ближайшие шаги** — a table: action, who, date, how we know it is done.
    - **Направления развития** — a goal we're moving toward with no date
      commitment, plus how we'll know it's done.
 `Источники` is deliberately not a section here. A bare list of 1:1 dates
@@ -135,8 +139,8 @@ useful on their own without it.
 
 ## Normalization
 
-- Do not duplicate metric values from `individual_metrics` in this document.
-  Link to the Sheet; explain what the Sheet can't explain about itself.
+- Do not copy values or assessments from `individual_metrics` into this
+  document; it is private to M2.
 - Tie each focus item to the project role the person needs to grow into:
   ownership, visibility, responsibility, authority, trust, client/team entry
   point, or process/module ownership. A focus item that only restates a task

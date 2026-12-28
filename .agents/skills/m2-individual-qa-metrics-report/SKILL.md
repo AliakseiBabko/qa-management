@@ -9,7 +9,7 @@ Use this skill for one output family only:
 
 - individual QA metrics Google Sheet inside a project scope, with CSV fallback
 
-This is currently a placeholder skill boundary. Use it when the outcome must be an individual-level metrics artifact rather than a project-level metrics file.
+The Sheet is M2's private view of one person: five standard metrics as rows, sprints as columns, a trend. It is not shared with the engineer and it is not a log of 1:1 points.
 
 ## Required Start
 
@@ -28,23 +28,18 @@ This is currently a placeholder skill boundary. Use it when the outcome must be 
 
 ## Workflow
 
-1. Produce one row per meaningful individual metric. The 5 Core rows
+1. Keep one row per metric and one column per sprint. The 5 Core rows
    from `Templates\метрики_qa_по_проекту.md` always exist, including the
    per-sprint baseline pair (`Перформанс`, `Git-активность за спринт
-   (AQA)`) — blank with a reason, or `Не применимо (manual QA stream)`
-   for git on a manual stream.
-2. Include metrics that show the person's project value, role growth, visibility, trust, delivery impact, and quality impact when evidence exists.
-3. Prefer source scorecard dimensions when available:
-   - delivery ownership
-   - role effectiveness
-   - quality / defects
-   - automation
-   - communication
-   - documentation / reporting
-   - growth focus
-   - data completeness
-4. Preserve score/status, trend, evidence, and next action.
-5. Mark whether evidence is direct, partial, or absent.
+   (AQA)`) — blank with a reason, or `Не применимо` for git on a manual
+   stream.
+2. Fill the cell of the period the evidence belongs to: a number, or a level
+   word plus at most ten words of fact. Then recompute `Тренд`.
+3. Add at most 2-3 role metrics from the catalog, only when the project has
+   data for them every sprint.
+4. Send 1:1 talking points to the 1to1 record and next steps to the
+   development plan; neither becomes a row here.
+5. Mark a self-reported or proposed level as `(предварительно)`.
 
 ## Guardrails
 

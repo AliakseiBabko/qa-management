@@ -36,6 +36,7 @@ from m2_workspace_layout import (
     PROJECT_TEAM_SHARED_ROLES,
     ensure_document_folder,
     find_child_folder,
+    find_document,
 )
 from generate_m2_outputs import (
     clean_markdown,
@@ -438,25 +439,6 @@ def merge_evidence(existing: list[list[str]], new_rows: list[list[str]]) -> list
     return merged
 
 
-def merge_individual_metrics(existing: list[list[str]], new_rows: list[list[str]], header: list[str]) -> list[list[str]]:
-    # individual_metrics is an append-only snapshot history, not a sheet that
-    # gets overwritten each sync: Тренд is only meaningful if prior periods
-    # are kept around to compare against. Dedup on (Проект, Сотрудник,
-    # Период, Метрика) so re-running for the same day updates that day's row
-    # instead of duplicating it, while a new day appends fresh rows.
-    body = existing[1:] if existing else []
-    seen = {(row[0], row[1], row[2], row[4]): idx for idx, row in enumerate(body) if len(row) > 4}
-    merged = list(body)
-    for row in new_rows:
-        key = (row[0], row[1], row[2], row[4])
-        if key in seen:
-            merged[seen[key]] = row
-        else:
-            seen[key] = len(merged)
-            merged.append(row)
-    return [header, *merged]
-
-
 def read_sheet_values(services: dict[str, Any], spreadsheet_id: str) -> list[list[str]]:
     from pipeline_common import execute_with_backoff
     metadata = execute_with_backoff(services["sheets"].spreadsheets().get(spreadsheetId=spreadsheet_id))
@@ -493,7 +475,6 @@ def main() -> int:
     project_metrics_header = read_template_header("метрики_проекта_qa.csv")
     project_risk_summary_header = read_template_header("светофор_рисков_проекта.csv")
     project_risk_items_header = read_template_header("project_risk_items.csv")
-    individual_metrics_header = read_template_header("метрики_qa_по_проекту.csv")
     evidence_header = ["date", "source", "source_type", "project", "routed_to", "notes"]
 
     project_metrics = generate_metrics(extract_root, manifest, "project_metrics", snapshot_date)
@@ -565,21 +546,19 @@ def main() -> int:
 
         for person in sorted(project_people.get(project, set())):
             folder_name = resolve_existing_person_dir(project, person)
-            person_folder = ensure_document_folder(
-                drive, project_folder["id"], "individual_metrics", folder_name
-            )
-            key = (project, person)
-
-            metrics_sheet = find_sheet_in_folder(drive, person_folder["id"], "individual_metrics")
-            existing_metrics = read_sheet_values(services, metrics_sheet["id"]) if metrics_sheet else [individual_metrics_header]
-            merged_metrics = merge_individual_metrics(existing_metrics, individual_metrics.get(key, []), individual_metrics_header)
-            meta = upsert_sheet(
-                services,
-                person_folder["id"],
+            # individual_metrics is a wide table (one column per sprint) that M2
+            # maintains by judgment; mechanical extraction cannot produce it, so
+            # this script never creates or overwrites it.
+            existing = find_document(
+                drive,
+                project_folder["id"],
                 "individual_metrics",
-                merged_metrics,
+                "individual_metrics",
+                SHEET_MIME_TYPE,
+                folder_name,
             )
-            results.append(f"{project}/{folder_name}: {meta['name']}")
+            state = "left untouched" if existing else "missing, create it with the metrics skill"
+            results.append(f"{project}/{folder_name}: individual_metrics {state}")
 
     sys.stdout.buffer.write(("\n".join(results) + "\n").encode("utf-8", errors="replace"))
     return 0
