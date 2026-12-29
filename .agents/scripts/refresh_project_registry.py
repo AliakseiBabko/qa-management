@@ -424,7 +424,7 @@ def derive_people_attention(
 
 
 def risk_note_sentence(value: str) -> str:
-    """Select the risk-bearing sentence from a private/current-state note."""
+    """Select the risk-bearing sentence from a project-level risk statement."""
     text = re.sub(r"\s+", " ", (value or "").strip())
     sentences = [
         part.strip()
@@ -451,9 +451,12 @@ def build_early_signal_prognosis(
     summary_map: dict[str, str],
     key_signal: str,
     top_risk: dict[str, str] | None,
-    private_people_signals: list[dict[str, Any]] | None,
 ) -> str:
-    """Turn an observed signal into a concise future-risk prognosis."""
+    """Turn an observed signal into a concise future-risk prognosis.
+
+    Project-level sources only. The registry has more readers than
+    `individual_risk`, so private person notes must never reach this text.
+    """
     dimension_order = (
         ("Риск staffing / continuity", "перегрузке, потере continuity или необходимости срочной замены"),
         ("Риск communication / client", "снижению доверия клиента и устойчивости нашей роли"),
@@ -467,12 +470,7 @@ def build_early_signal_prognosis(
             break
 
     source = ""
-    if private_people_signals:
-        notes = [sig.get("risk_comment", "") for sig in private_people_signals if sig.get("risk_comment", "").strip()]
-        if notes:
-            keywords = ("жалоб", "риск", "не подтверж", "лид", "нагруз", "контракт", "бюджет", "переход", "внешн", "замен", "governance", "архитектор")
-            source = max(notes, key=lambda note: sum(note.casefold().count(word) for word in keywords))
-    if not source and top_risk:
+    if top_risk:
         source = top_risk.get("Формулировка риска", "")
     if not source and key_signal and key_signal.casefold() not in {"рисков не обнаружено", "нет открытых рисков"}:
         source = key_signal
@@ -548,8 +546,8 @@ def load_people_attention_signals(
         row = rows[-1]
         # Only active person-risk fields create an exception signal. Notes,
         # plans, and ordinary staffing context must not populate this column.
-        # Only emit a person
-        # flag; never copy the private text into the shared registry.
+        # Only emit a person flag and its review date; the private comment
+        # text is never loaded into the signal.
         risk_values = [row[index].strip().casefold() for index in (3, 4) if len(row) > index]
         has_active_risk = any(
             value.startswith(("средн", "высок", "крит")) for value in risk_values
@@ -558,7 +556,6 @@ def load_people_attention_signals(
             signals.append({
                 "person": person,
                 "last_reviewed": row[2].strip() if len(row) > 2 else "",
-                "risk_comment": row[5].strip() if len(row) > 5 else "",
             })
     return signals
 
@@ -632,7 +629,6 @@ def build_registry_row(
         summary_map=s_map,
         key_signal=key_signal,
         top_risk=top_risk,
-        private_people_signals=private_people_signals,
     )
 
     # 8. People Requiring Attention

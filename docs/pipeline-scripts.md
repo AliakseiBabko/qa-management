@@ -935,7 +935,9 @@ These are what actually runs day to day, once a project's folder already exists:
   actions and a generic confidence column: actions remain in `action_items`,
   while uncertainty is stated in the analytical current-state cell. Its
   early-signal column is rendered as `signal -> plausible consequence`, using
-  project-risk and person-risk evidence rather than copying raw risk notes.
+  `project_risk` and `project_metrics` only. Comment text from private
+  `individual_risk` is never read into the registry, which has more readers;
+  only the person's name and a stale-review tag are derived from it.
   It reads the actual `Показатель` field in both legacy 7-column and current
   12-column `project_metrics` schemas; the registry itself omits the
   redundant `Owner` column because it is always M2.

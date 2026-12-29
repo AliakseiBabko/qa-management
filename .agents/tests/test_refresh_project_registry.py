@@ -15,6 +15,7 @@ from __future__ import annotations
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
@@ -24,6 +25,7 @@ from refresh_project_registry import (
     build_registry_row,
     contribution_summary,
     derive_people_attention,
+    load_people_attention_signals,
     project_status_warning,
     select_top_risk_item,
     synthesize_confidence,
@@ -184,6 +186,40 @@ class PeopleRequiringAttentionTests(unittest.TestCase):
     def test_empty_signals(self):
         self.assertEqual(derive_people_attention([]), "—")
         self.assertEqual(derive_people_attention(None), "—")
+
+
+class PrivateNotesNeverReachRegistryTests(unittest.TestCase):
+    SECRET = "PRIVATE-NOTE контракт, жалоба, риск замены"
+    PM_ROWS = [["Проект", "Период", "Метрика", "Показатель", "Пояснение", "Owner", "Тренд"]]
+
+    def test_loader_drops_private_comment_text(self):
+        rows = [
+            ["Проект", "Имя", "Дата", "Риск 1", "Риск 2", "Комментарии"],
+            ["<Project>", "<Person A>", "2026-08-10", "Высокий", "Низкий", self.SECRET],
+        ]
+        with (
+            mock.patch("refresh_project_registry.list_project_people", return_value=["<Person A>"]),
+            mock.patch("refresh_project_registry.find_document", return_value={"id": "x"}),
+            mock.patch("refresh_project_registry.read_sheet_values", return_value=rows),
+        ):
+            signals = load_people_attention_signals({}, None, "folder")
+        self.assertEqual(signals, [{"person": "<Person A>", "last_reviewed": "2026-08-10"}])
+
+    def test_row_ignores_private_text_even_if_a_caller_passes_it(self):
+        signals = [{"person": "<Person A>", "last_reviewed": "2026-08-10", "risk_comment": self.SECRET}]
+        items = [
+            ["Risk ID", "Формулировка риска", "Уровень риска (Severity)", "Текущий статус", "Migration State"],
+            ["RSK-01", "Project-level threat", "Высокий", "Open", "Normal"],
+        ]
+        for risk_items in (None, items):
+            with self.subTest(has_project_risk=bool(risk_items)):
+                row, _ = build_registry_row(
+                    "<Project>", self.PM_ROWS, risk_items_rows=risk_items,
+                    private_people_signals=signals, today_date="2026-08-17",
+                )
+                self.assertNotIn("PRIVATE-NOTE", " ".join(row))
+                self.assertEqual(row[7], "<Person A>")
+        self.assertIn("Project-level threat", row[6])
 
 
 class ContributionSummaryDedupeTests(unittest.TestCase):
